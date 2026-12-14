@@ -403,4 +403,8 @@
     $('#dPrev').addEventListener('click', () => i > 0 && show(i - 1));
     slides[0].classList.add('on'); show(0);
   })();
+
+  // fixed frame: iOS Safari ignores user-scalable=no, so block pinch gestures here too
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 })();

@@ -484,3 +484,9 @@ body.deck { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: no
 body.deck main { position: static; }
 body.deck [data-slide].on { position: absolute; inset: 0; height: 100%; min-height: 0; overflow: hidden; justify-content: safe center; }
 body.deck .why.on, body.deck .story.on { inset-inline: 0; margin-inline: auto; }
+
+/* fixed frame: no pinch or double-tap zoom (Amir's request) */
+html, body { touch-action: pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body.deck { touch-action: none; }
+body.deck button, body.deck a { touch-action: manipulation; }
+input, textarea, select { font-size: max(16px, 1em); }
