@@ -427,3 +427,14 @@ body.lock { overflow: hidden; }
 .add-p { width: 100%; padding: 0; }
 .step-q { justify-content: space-between; }
 .step-q button { width: 34px; }
+
+/* ---------- no sideways scrolling anywhere: everything wraps into the screen ---------- */
+.packs-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow: visible; margin: 0; padding: 0 0 10px; }
+.pack { flex: none; min-width: 0; padding: 10px; }
+.pk-pics img { width: 38px; height: 38px; border-radius: 12px; }
+.pk-pics img + img { margin-inline-start: -12px; }
+.pk-n { font-size: 15.5px; line-height: 1.5; }
+.pk-c, .pack .pm { font-size: 12.5px; }
+.chips { flex-wrap: wrap; overflow: visible; }
+.tools { align-items: flex-start; }
+.list .packs { margin: 0 -14px; padding: 12px 14px 2px; }
