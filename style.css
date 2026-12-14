@@ -449,3 +449,31 @@ body.lock { overflow: hidden; }
 .next:active { transform: scale(.98); }
 .next.light { color: var(--night); background: var(--gold-l); box-shadow: none; }
 @media print { .next { display: none; } }
+
+/* ---------- intro pages: one screen each, «بعدی» moves on ---------- */
+body.deck main > :not([data-slide]), body.deck .bar { display: none !important; }
+body.deck [data-slide]:not(.on) { display: none !important; }
+body.deck [data-slide].on { min-height: 100svh; margin: 0 auto; display: flex; flex-direction: column; justify-content: center;
+  padding-top: 28px; padding-bottom: calc(104px + env(safe-area-inset-bottom)); animation: slideIn .45s var(--ease); }
+body.deck .hero.on { padding-bottom: 0; }
+body.deck .ladder-sec.on { padding-top: 24px; }
+body.deck .story.on .story-card { margin: 0; }
+@keyframes slideIn { from { opacity: 0; transform: translateY(14px); } }
+.deck-nav { position: fixed; inset-inline: 0; bottom: 0; z-index: 6; display: none; align-items: center; gap: 12px;
+  width: min(520px, 100%); margin-inline: auto; padding: 12px 18px calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--paper) 70%, transparent); }
+.deck-nav.show { display: flex; }
+body.deck:has(.ladder-sec.on) .deck-nav { background: linear-gradient(to top, var(--night) 70%, transparent); }
+body.deck:has(.ladder-sec.on) .d-prev { color: rgba(255,255,255,.75); }
+.d-prev { min-height: 52px; padding: 0 6px; border: 0; background: none; color: var(--soft); font: inherit; font-weight: 700; cursor: pointer; }
+.d-dots { display: flex; gap: 6px; flex: 1; justify-content: center; }
+.d-dots i { width: 7px; height: 7px; border-radius: 99px; background: rgba(120,120,130,.35); transition: width .25s var(--ease), background .25s; }
+.d-dots i.on { width: 22px; background: var(--red); }
+.d-next { min-height: 52px; padding: 0 22px; white-space: nowrap; }
+@media print { .deck-nav { display: none !important; } }
+body.deck { padding-bottom: 0; }
+body.deck .hero.on { padding-top: 0; animation: none; }
+body.deck .hero.on { flex-direction: row; justify-content: normal; padding: 0 0 48px; }
+body.deck .ladder-sec.on { padding-top: 12px; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+body.deck .ladder-sec.on .ladder { margin-top: 18px; }
+@keyframes slideIn { from { opacity: 0; } }

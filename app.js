@@ -370,4 +370,29 @@
 
   function renderAll() { renderRelations(); renderPeople(); renderSummary(); }
   renderAll();
+
+  // --- intro pages: hero, why, story and badges shown one screen at a time, moved with «بعدی» ---
+  (function deck() {
+    const slides = [...document.querySelectorAll('[data-slide]')];
+    if (['#start', '#step2', '#invoice'].includes(location.hash)) return;
+    let i = 0;
+    document.body.classList.add('deck');
+    const show = n => {
+      slides[i].classList.remove('on'); i = n; slides[i].classList.add('on');
+      scrollTo({ top: 0, behavior: 'instant' });
+      $('#deckNav').classList.toggle('show', i > 0);
+      $('#dDots').innerHTML = slides.slice(1).map((_, k) => `<i class="${k + 1 === i ? 'on' : ''}"></i>`).join('');
+      $('#dNext').textContent = slides[i].dataset.label || 'بعدی';
+    };
+    const finish = () => {
+      document.body.classList.remove('deck'); slides[i].classList.remove('on'); $('#deckNav').classList.remove('show');
+      $('#start').scrollIntoView({ behavior: 'instant' });
+    };
+    document.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', e => {
+      if (!document.body.classList.contains('deck')) return;
+      e.preventDefault(); i < slides.length - 1 ? show(i + 1) : finish();
+    }));
+    $('#dPrev').addEventListener('click', () => i > 0 && show(i - 1));
+    slides[0].classList.add('on'); show(0);
+  })();
 })();

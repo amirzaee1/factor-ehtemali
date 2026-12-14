@@ -11,21 +11,21 @@
 <body>
 
 <!-- ============ HERO ============ -->
-<header class="hero">
+<header class="hero" data-slide>
   <div class="glow g1"></div><div class="glow g2"></div>
   <div class="floaters" id="floaters" aria-hidden="true"></div>
   <div class="hero-in wrap">
     <p class="eyebrow"><span class="dot"></span>فاکتور احتمالی</p>
     <h1>آدمای دور و برت<br>همین الانم شامپو<br>و کرم می‌خرن.<br><em>این بار، از دست تو.</em></h1>
     <p class="lead">اسمشون رو بنویس. بزن هر کی چی مصرف می‌کنه. بقیه‌ش رو صفحه خودش حساب می‌کنه: اونا چقدر می‌دن، تو چقدر می‌دی، اگه بخرن سودت چقدره، و به کدوم طرح می‌رسی.</p>
-    <a href="#why" class="cta">بزن بریم<span class="arr">↓</span></a>
+    <a href="#why" class="cta" data-next>بزن بریم<span class="arr">←</span></a>
     <p class="calm">اینجا هیچ خریدی ثبت نمی‌شه. فقط یه حساب‌وکتابه، روی گوشی خودت.</p>
   </div>
 </header>
 
 <main>
   <!-- ============ WHY ============ -->
-  <section class="why wrap" id="why">
+  <section class="why wrap" id="why" data-slide data-label="بعدی">
     <h2 class="sec-t">چرا از اسم‌ها شروع می‌کنیم؟</h2>
     <div class="why-list">
       <article class="why-c">
@@ -38,6 +38,12 @@
         <h3>فاصلهٔ دو قیمت، سود فروش توئه</h3>
         <p>اونا قیمت مصرف‌کننده رو می‌دن، تو قیمت عضو رو. از هر <strong>۱۰۰ هزار تومنی</strong> که اونا می‌دن، حدود <strong>۲۷ هزار تومنش</strong> سود فروش توئه. البته اگه بخرن.</p>
       </article>
+    </div>
+  </section>
+
+  <section class="why wrap" data-slide data-label="بعدی">
+    <h2 class="sec-t">دو تا دلیل دیگه</h2>
+    <div class="why-list">
       <article class="why-c">
         <b class="why-n">۳</b>
         <h3>هر اسم، یه آدم آشنا</h3>
@@ -49,31 +55,34 @@
         <p>تیم مثل دستگاه فتوکپیه. هر جور تو شروع کنی، همکارای بعدیت هم همون‌جور شروع می‌کنن. تو از روی نیاز واقعی شروع کن، تا همین کپی بشه.</p>
       </article>
     </div>
-    <a href="#story" class="next">بعدی: رئیس کار خودت<span aria-hidden="true">↓</span></a>
   </section>
 
   <!-- ============ STORY: رئیس کار خودت ============ -->
-  <section class="story wrap" id="story">
+  <section class="story wrap" id="story" data-slide data-label="بعدی">
     <div class="story-card">
       <p class="story-q">تو این کار وقتی رشد می‌کنی<br>که <em>رئیس کار خودت</em> باشی.</p>
       <h2 class="story-h">اگه کارخونه مال تو بود…</h2>
       <div class="shelf" aria-hidden="true"><img src="img/products/21991.webp" alt="" loading="lazy"><img src="img/products/21955.webp" alt="" loading="lazy"><img src="img/products/21984.webp" alt="" loading="lazy"><img src="img/products/21888.webp" alt="" loading="lazy"><img src="img/products/21920.webp" alt="" loading="lazy"></div>
       <p class="story-t">فرض کن صاحب یه کارخونهٔ لوازم آرایشی‌بهداشتی بودی.<br>تو حموم خونه‌تون چه شامپویی بود؟<br>تو حموم خاله‌ت چی؟<br><b>معلومه. محصول خودت.</b></p>
-      <p class="story-t">تو این کار، کارخونه دست نفیسه. ولی مغازه مال توئه.<br>صاحب بقالی، شب نمی‌ره از مغازهٔ روبه‌رو خرید کنه.<br>تو هم اول مصرف‌کنندهٔ محصولای خودتی؛ بعد از چیزی تعریف می‌کنی که خودت امتحانش کردی.</p>
+    </div>
+  </section>
+
+  <section class="story wrap" data-slide data-label="بعدی: شش بج">
+    <div class="story-card">
+      <p class="story-q">کارخونه دست نفیسه.<br><em>مغازه مال توئه.</em></p>
+      <p class="story-t">صاحب بقالی، شب نمی‌ره از مغازهٔ روبه‌رو خرید کنه.<br>تو هم اول مصرف‌کنندهٔ محصولای خودتی؛ بعد از چیزی تعریف می‌کنی که خودت امتحانش کردی.</p>
       <p class="story-s">لازم نیست امروز همهٔ حموم رو عوض کنی. هر چی تموم شد، جاش محصول خودت بیاد.</p>
     </div>
-    <a href="#badges" class="next">بعدی: شش بج<span aria-hidden="true">↓</span></a>
   </section>
 
   <!-- ============ BADGES ============ -->
-  <section class="ladder-sec" id="badges">
+  <section class="ladder-sec" id="badges" data-slide data-label="شروع لیستم">
     <div class="wrap">
       <h2 class="sec-t light">شش بج، شش پله</h2>
       <p class="sec-s light">امتیاز خرید یه ماهت از هر کدوم از این عددها بگذره، بجش مال توئه. سود بج روی خرید ماه بعدت حساب می‌شه.</p>
     </div>
     <div class="ladder" id="ladder"></div>
     <p class="wrap ladder-note">بج هر ماه از صفر حساب می‌شه. سود دو بج آخر تا دو ماه می‌مونه.<br>بج رو از لیست نیازها بگیر. برای بج، چیزی اضافه نخر.</p>
-    <div class="wrap"><a href="#start" class="next light">خوندم؛ لیستم رو شروع کنم<span aria-hidden="true">↓</span></a></div>
   </section>
 
   <!-- ============ STEP 1 ============ -->
@@ -132,6 +141,13 @@
     <p>همهٔ عددها حدسه، قول نیست. اسم‌هایی که می‌نویسی فقط روی همین گوشی می‌مونه.</p>
   </footer>
 </main>
+
+<!-- ============ INTRO PAGES: one screen each, no scrolling ============ -->
+<nav class="deck-nav" id="deckNav" aria-label="صفحه‌های اول">
+  <button type="button" class="d-prev" id="dPrev">قبلی</button>
+  <span class="d-dots" id="dDots" aria-hidden="true"></span>
+  <button type="button" class="btn red d-next" id="dNext" data-next>بعدی</button>
+</nav>
 
 <!-- ============ STICKY BAR ============ -->
 <div class="bar" id="bar">
