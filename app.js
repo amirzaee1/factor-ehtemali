@@ -58,7 +58,7 @@
   let state = { member: '', people: [], plan: null };
   try { state = Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* start fresh */ }
   const save = () => localStorage.setItem(KEY, JSON.stringify(state));
-  let current = null, pickCat = 'همه', pickBrand = 'همه';
+  let current = null;
 
   function totals(items) {
     let consumer = 0, member = 0, n = 0;
@@ -155,34 +155,45 @@
     if (inc || dec) { save(); renderPeople(); renderSummary(); }
   });
 
-  // --- picker ---
+  // --- picker (laid out like the products page of nafislife.com: list rows + filter sheet) ---
+  let fCats = new Set(), fBrands = new Set();
   function openPicker(pp) {
     current = pp.id;
-    pickCat = (relOf(pp.rel) || [])[2] || 'همه'; pickBrand = 'همه';
+    const c0 = (relOf(pp.rel) || [])[2];
+    fCats = new Set(c0 ? [c0] : []); fBrands = new Set();
     $('#sheetTitle').textContent = `${pp.name} چی مصرف می‌کنه؟`;
-    $('#search').value = '';
+    $('#search').value = ''; $('#filter').hidden = true;
     $('#sheet').hidden = false; document.body.classList.add('lock');
-    renderTabs(); renderList();
+    renderList();
   }
   function closePicker() {
     $('#sheet').hidden = true; document.body.classList.remove('lock'); current = null;
     renderAll();
   }
-  function renderTabs() {
+  const match = (p, words) => (!fCats.size || fCats.has(p.cat)) && (!fBrands.size || fBrands.has(p.brand))
+    && (!$('#onlyStock').checked || p.stock) && words.every(w => p.key.includes(w));
+  function renderFilter() {
     const only = $('#onlyStock').checked;
-    const count = f => products.filter(p => (!only || p.stock) && f(p)).length;
-    $('#cats').innerHTML = ['همه', ...cats].map(c =>
-      `<button class="tab ${c === pickCat ? 'on' : ''}" data-cat="${c}">${c}<small class="num">${fa(count(p => c === 'همه' || p.cat === c))}</small></button>`).join('');
-    $('#brands').innerHTML = ['همه', ...brands].map(b =>
-      `<button class="tab ${b === pickBrand ? 'on' : ''}" data-brand="${b}">${b === 'همه' ? 'همهٔ برندها' : b}</button>`).join('');
-    document.querySelectorAll('.tabs .on').forEach(t => t.scrollIntoView({ inline: 'center', block: 'nearest' }));
+    const n = f => fa(products.filter(p => (!only || p.stock) && f(p)).length);
+    $('#cats').innerHTML = cats.map(c => `<label class="ck"><input type="checkbox" data-cat="${c}" ${fCats.has(c) ? 'checked' : ''}><span>${c}</span><small class="num">${n(p => p.cat === c)}</small></label>`).join('');
+    $('#brands').innerHTML = brands.map(b => `<label class="ck"><input type="checkbox" data-brand="${b}" ${fBrands.has(b) ? 'checked' : ''}><span>${b}</span><small class="num">${n(p => p.brand === b)}</small></label>`).join('');
+    $('#fApply').textContent = `مشاهدهٔ ${fa(products.filter(p => match(p, [])).length)} محصول`;
   }
+  function renderChips() {
+    const on = [...fCats].map(c => ['cat', c]).concat([...fBrands].map(b => ['brand', b]));
+    $('#fCount').textContent = on.length ? fa(on.length) : '';
+    $('#chips').innerHTML = on.length ? on.map(([k, v]) => `<button class="chip" data-un${k}="${v}">${v}<b>×</b></button>`).join('')
+      : '<span class="all">همهٔ محصولات</span>';
+  }
+  const stepper = (id, n) => n
+    ? `<div class="step-q"><button data-inc="${id}" aria-label="یکی بیشتر">+</button><b class="num">${fa(n)}</b><button data-dec="${id}" aria-label="یکی کمتر">${n === 1 ? '🗑' : '−'}</button></div>`
+    : `<button class="add-p" data-inc="${id}">+ افزودن</button>`;
   function renderList() {
     const pp = state.people.find(p => p.id === current); if (!pp) return;
-    const words = norm($('#search').value).split(' ').filter(Boolean), only = $('#onlyStock').checked;
-    const shown = products.filter(p => (pickCat === 'همه' || p.cat === pickCat) && (pickBrand === 'همه' || p.brand === pickBrand)
-      && (!only || p.stock) && words.every(w => p.key.includes(w)));
-    const showPacks = packs.length && !words.length && pickBrand === 'همه' && (pickCat === 'همه' || pickCat === 'آرایشی');
+    renderChips();
+    const words = norm($('#search').value).split(' ').filter(Boolean);
+    const shown = products.filter(p => match(p, words));
+    const showPacks = packs.length && !words.length && !fBrands.size && (!fCats.size || fCats.has('آرایشی'));
     const packsHtml = showPacks ? `<div class="packs"><div class="packs-t">پک‌های آرایشی آماده</div><div class="packs-row">${packs.map(k => `
       <button class="pack ${k.star ? 'star' : ''}" data-pack="${k.id}">
         <span class="pk-pics">${k.items.slice(0, 4).map(it => `<img src="${img(it.id)}" alt="" loading="lazy">`).join('')}</span>
@@ -191,45 +202,58 @@
         <span class="pk-c num">${fa(k.items.length)} قلم، ${short(k.consumer)} تومان</span>
         <span class="pm num">سود تو: ${short(k.consumer - k.member)}</span>
       </button>`).join('')}</div></div>` : '';
-    $('#list').innerHTML = packsHtml + (shown.length ? shown.map(p => {
-      const n = pp.items[p.id] || 0;
-      return `<button class="prod ${p.stock ? '' : 'out'}" data-add="${p.id}">
-        <span class="pic"><img src="${img(p.id)}" alt="" loading="lazy"></span>
-        ${p.stock ? '' : '<span class="so">ناموجود</span>'}
-        <span class="cnt num ${n ? '' : 'zero'}">${n ? fa(n) : '+'}</span>
-        <span class="nm">${esc(p.name)}</span>
-        <span class="pr num">${short(p.consumer)} <small>تومان</small></span>
-        <span class="pm num">سود تو: ${short(p.consumer - p.member)}</span></button>`;
-    }).join('') : '<p class="empty">محصولی پیدا نشد.</p>');
+    $('#list').innerHTML = packsHtml + `<div class="count num">${fa(shown.length)} محصول</div>` + (shown.length ? shown.map(p => `
+      <div class="rp ${p.stock ? '' : 'out'}" data-id="${p.id}">
+        <div class="rp-side"><img class="rp-img" src="${img(p.id)}" alt="" loading="lazy"><div class="rp-act">${stepper(p.id, pp.items[p.id] || 0)}</div></div>
+        <div class="rp-mid">
+          <div class="rp-tags">${p.brand ? `<span class="rp-brand">${esc(p.brand)}</span>` : ''}<span class="rp-st">${p.stock ? 'موجود' : 'ناموجود'}</span></div>
+          <div class="rp-nm">${esc(p.name)}</div>
+          <div class="rp-bot"><div class="rp-pr num">${fa(p.consumer)} <small>تومان</small></div><div class="pm num">سود تو: ${fa(p.consumer - p.member)} تومان</div></div>
+        </div>
+      </div>`).join('') : '<p class="empty">محصولی پیدا نشد. فیلتر رو کمتر کن یا یه کلمهٔ دیگه بنویس.</p>');
     sheetSum();
   }
   function sheetSum() {
     const pp = state.people.find(p => p.id === current); if (!pp) return;
     const t = totals(pp.items);
-    $('#sheetSum').textContent = t.n ? `${fa(t.n)} محصول، ${tm(t.consumer)}` : 'روی هر محصول بزن تا اضافه بشه.';
+    $('#sheetSum').textContent = t.n ? `${fa(t.n)} محصول، ${tm(t.consumer)}` : 'روی «افزودن» بزن تا به لیست اضافه بشه.';
   }
-  $('#cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; pickCat = b.dataset.cat; renderTabs(); renderList(); $('#list').scrollTop = 0; });
-  $('#brands').addEventListener('click', e => { const b = e.target.closest('[data-brand]'); if (!b) return; pickBrand = b.dataset.brand; renderTabs(); renderList(); $('#list').scrollTop = 0; });
   $('#search').addEventListener('input', renderList);
-  $('#onlyStock').addEventListener('change', () => { renderTabs(); renderList(); });
+  $('#filterBtn').addEventListener('click', () => { renderFilter(); $('#filter').hidden = false; });
+  $('#fClose').addEventListener('click', () => { $('#filter').hidden = true; renderList(); });
+  $('#fApply').addEventListener('click', () => { $('#filter').hidden = true; renderList(); $('#list').scrollTop = 0; });
+  $('#fClear').addEventListener('click', () => { fCats.clear(); fBrands.clear(); renderFilter(); });
+  $('#filter').addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.cat) t.checked ? fCats.add(t.dataset.cat) : fCats.delete(t.dataset.cat);
+    if (t.dataset.brand) t.checked ? fBrands.add(t.dataset.brand) : fBrands.delete(t.dataset.brand);
+    renderFilter();
+  });
+  $('#chips').addEventListener('click', e => {
+    const c = e.target.closest('[data-uncat],[data-unbrand]'); if (!c) return;
+    fCats.delete(c.dataset.uncat); fBrands.delete(c.dataset.unbrand); renderList(); $('#list').scrollTop = 0;
+  });
   $('#list').addEventListener('click', e => {
+    const pp = state.people.find(p => p.id === current); if (!pp) return;
     const pk = e.target.closest('[data-pack]');
     if (pk) {
-      const pp = state.people.find(p => p.id === current), k = packs.find(x => x.id === pk.dataset.pack);
+      const k = packs.find(x => x.id === pk.dataset.pack);
       k.items.forEach(it => pp.items[it.id] = (pp.items[it.id] || 0) + it.q); save();
-      renderList(); renderBar(compute());
-      const again = $(`[data-pack="${k.id}"]`); if (again) { again.classList.add('added'); }
+      const top = $('#list').scrollTop; renderList(); $('#list').scrollTop = top; renderBar(compute());
+      const again = $(`[data-pack="${k.id}"]`); if (again) again.classList.add('added');
       return;
     }
-    const b = e.target.closest('[data-add]'); if (!b) return;
-    const pp = state.people.find(p => p.id === current);
-    pp.items[b.dataset.add] = (pp.items[b.dataset.add] || 0) + 1; save();
-    const c = b.querySelector('.cnt'); c.textContent = fa(pp.items[b.dataset.add]); c.classList.remove('zero');
-    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]'); if (!inc && !dec) return;
+    const id = (inc || dec).dataset.inc || (inc || dec).dataset.dec;
+    if (inc) pp.items[id] = (pp.items[id] || 0) + 1;
+    else { pp.items[id]--; if (pp.items[id] <= 0) delete pp.items[id]; }
+    save();
+    const row = e.target.closest('.rp'); row.querySelector('.rp-act').innerHTML = stepper(id, pp.items[id] || 0);
+    row.classList.remove('pop'); void row.offsetWidth; row.classList.add('pop');
     sheetSum(); renderBar(compute());
   });
   $('#sheet').addEventListener('click', e => { if (e.target.closest('[data-close]')) closePicker(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closePicker(); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape' || $('#sheet').hidden) return; if (!$('#filter').hidden) { $('#filter').hidden = true; renderList(); } else closePicker(); });
 
   // --- sticky bar ---
   function renderBar(c) {

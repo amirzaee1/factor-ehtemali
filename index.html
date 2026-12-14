@@ -150,11 +150,22 @@
       <button class="x" data-close aria-label="بستن">✕</button>
     </div>
     <input id="search" type="search" placeholder="جستجو: کرم، شامپو، خمیردندون…" autocomplete="off" aria-label="جستجوی محصول">
-    <div id="cats" class="tabs"></div>
-    <div id="brands" class="tabs small"></div>
-    <label class="toggle"><input type="checkbox" id="onlyStock" checked> فقط محصولات موجود</label>
+    <div class="tools">
+      <button class="tool" id="filterBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>فیلتر<span id="fCount" class="fc num"></span></button>
+      <div id="chips" class="chips"></div>
+    </div>
     <div id="list" class="list"></div>
     <div class="sheet-foot"><span id="sheetSum"></span><button class="btn red" data-close>تمام</button></div>
+
+    <div class="filter" id="filter" hidden>
+      <div class="sheet-head"><h3>فیلترها</h3><button class="x" id="fClose" type="button" aria-label="بستن فیلتر">✕</button></div>
+      <div class="f-body">
+        <label class="sw"><span>فقط کالاهای موجود</span><input type="checkbox" id="onlyStock" checked><i></i></label>
+        <h4>سبد محصولات</h4><div id="cats" class="checks"></div>
+        <h4>برندها</h4><div id="brands" class="checks"></div>
+      </div>
+      <div class="f-foot"><button class="btn line" id="fClear" type="button">پاک کردن</button><button class="btn dark" id="fApply" type="button">مشاهدهٔ محصولات</button></div>
+    </div>
   </div>
 </div>
 
