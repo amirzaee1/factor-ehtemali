@@ -477,3 +477,10 @@ body.deck .hero.on { flex-direction: row; justify-content: normal; padding: 0 0 
 body.deck .ladder-sec.on { padding-top: 12px; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 body.deck .ladder-sec.on .ladder { margin-top: 18px; }
 @keyframes slideIn { from { opacity: 0; } }
+
+/* intro pages are locked: no swipe scrolling, only «بعدی» / «قبلی» */
+html:has(body.deck) { overflow: hidden; height: 100%; overscroll-behavior: none; }
+body.deck { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; }
+body.deck main { position: static; }
+body.deck [data-slide].on { position: absolute; inset: 0; height: 100%; min-height: 0; overflow: hidden; justify-content: safe center; }
+body.deck .why.on, body.deck .story.on { inset-inline: 0; margin-inline: auto; }

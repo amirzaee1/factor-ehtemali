@@ -377,15 +377,23 @@
     if (['#start', '#step2', '#invoice'].includes(location.hash)) return;
     let i = 0;
     document.body.classList.add('deck');
+    // a page taller than the phone is shrunk to fit, so nothing ever needs scrolling
+    const fit = () => {
+      const s = slides[i]; if (!s) return;
+      s.style.zoom = ''; s.style.height = '';
+      const have = s.clientHeight, need = s.scrollHeight;
+      if (need > have + 1) { const z = have / need; s.style.zoom = z; s.style.height = (have / z) + 'px'; }
+    };
+    addEventListener('resize', () => document.body.classList.contains('deck') && fit());
     const show = n => {
-      slides[i].classList.remove('on'); i = n; slides[i].classList.add('on');
-      scrollTo({ top: 0, behavior: 'instant' });
+      slides[i].classList.remove('on'); slides[i].style.zoom = ''; slides[i].style.height = '';
+      i = n; slides[i].classList.add('on'); fit();
       $('#deckNav').classList.toggle('show', i > 0);
       $('#dDots').innerHTML = slides.slice(1).map((_, k) => `<i class="${k + 1 === i ? 'on' : ''}"></i>`).join('');
       $('#dNext').textContent = slides[i].dataset.label || 'بعدی';
     };
     const finish = () => {
-      document.body.classList.remove('deck'); slides[i].classList.remove('on'); $('#deckNav').classList.remove('show');
+      document.body.classList.remove('deck'); slides[i].classList.remove('on'); slides[i].style.zoom = ''; slides[i].style.height = ''; $('#deckNav').classList.remove('show');
       $('#start').scrollIntoView({ behavior: 'instant' });
     };
     document.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', e => {
